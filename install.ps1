@@ -18,7 +18,7 @@ if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
     Start-Sleep -Seconds 10
 }
 
-# 2. Descargar ZIP de OwlBot
+# 2. Descargar ZIP
 if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
 Invoke-WebRequest -Uri $ZipUrl -OutFile $ZipPath -UseBasicParsing
 
@@ -31,7 +31,7 @@ Remove-Item $ZipPath -Force
 Set-Location "$InstallDir\owlbot-remote-main"
 python -m pip install -e . --quiet
 
-# 5. Acceso directo en inicio
+# 5. Acceso directo en inicio automático
 $startupPath = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\OwlBot.lnk"
 $WshShell = New-Object -ComObject WScript.Shell
 $Shortcut = $WshShell.CreateShortcut($startupPath)
@@ -41,8 +41,10 @@ $Shortcut.WorkingDirectory = "$InstallDir\owlbot-remote-main"
 $Shortcut.WindowStyle = 7
 $Shortcut.Save()
 
-# 6. Iniciar ahora en segundo plano
+# 6. Iniciar ahora
 Start-Process -FilePath "pythonw.exe" `
   -ArgumentList "-m", "owlbot", "--token", $Token, "--users", $ChatId, "--no-log-file" `
   -WorkingDirectory "$InstallDir\owlbot-remote-main" `
   -WindowStyle Hidden
+
+Write-Host "Listo."
