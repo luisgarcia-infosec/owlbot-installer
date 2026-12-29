@@ -8,9 +8,12 @@ $InstallDir = "$env:APPDATA\OwlBot"
 $ZipUrl = "https://github.com/sepehrHi/owlbot-remote/archive/refs/heads/main.zip"
 $ZipPath = "$env:TEMP\owlbot-main.zip"
 
+# 0. Matar instancias viejas que traban la carpeta
+Get-Process pythonw, python -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep -Seconds 2
+
 # 1. Verificar Python
 if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-    Write-Host "Instalando Python..."
     winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements
     Start-Sleep -Seconds 10
 }
@@ -24,11 +27,11 @@ if (Test-Path $InstallDir) { Remove-Item -Recurse -Force $InstallDir }
 Expand-Archive -Path $ZipPath -DestinationPath $InstallDir -Force
 Remove-Item $ZipPath -Force
 
-# 4. Instalar OwlBot (sin [all] para evitar PyAudio)
+# 4. Instalar OwlBot
 Set-Location "$InstallDir\owlbot-remote-main"
 python -m pip install -e . --quiet
 
-# 5. Crear acceso directo de inicio automático
+# 5. Acceso directo en inicio
 $startupPath = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\OwlBot.lnk"
 $WshShell = New-Object -ComObject WScript.Shell
 $Shortcut = $WshShell.CreateShortcut($startupPath)
@@ -43,5 +46,3 @@ Start-Process -FilePath "pythonw.exe" `
   -ArgumentList "-m", "owlbot", "--token", $Token, "--users", $ChatId, "--no-log-file" `
   -WorkingDirectory "$InstallDir\owlbot-remote-main" `
   -WindowStyle Hidden
-
-Write-Host "Listo. OwlBot instalado y corriendo."
